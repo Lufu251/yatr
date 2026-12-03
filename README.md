@@ -94,8 +94,8 @@ yatr logs via the standard `logging` module (logger `yatr.generator`).
 ./release.sh 0.2.0
 ```
 
-Bumps the version in `pyproject.toml`, builds, commits, tags `v0.2.0`, pushes and creates a GitHub release.
-Requires a clean `main` in sync with `origin`, the [GitHub CLI](https://cli.github.com) (`gh auth login`) and `pip install build`.
+Bumps the version in `pyproject.toml`, commits, tags `v0.2.0` and pushes (requires a clean `main` in sync with `origin`).
+Projects then install it from the tag, as shown under [Install](#install).
 
 ## License
 

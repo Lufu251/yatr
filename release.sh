@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# Publish a new yatr release to GitHub.
+# Publish a new yatr release.
 #
 # Usage: ./release.sh <version>      e.g. ./release.sh 0.2.0
 #
-# Bumps the version in pyproject.toml, builds the package, commits,
-# tags v<version>, pushes, and creates a GitHub release with the
-# built wheel and sdist attached.
+# Bumps the version in pyproject.toml, commits, tags v<version> and pushes.
+# Other projects install the release from the tag:
+#   pip install git+https://github.com/Lufu251/yatr.git@v<version>
 #
-# Requires: git, python with the `build` package, and the GitHub CLI (gh),
-# authenticated via `gh auth login`.
+# Requires: git, with push access to origin.
 
 set -euo pipefail
 
@@ -21,16 +20,13 @@ version="${1:-}"
 [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "version must look like X.Y.Z"
 tag="v$version"
 
-command -v gh >/dev/null || die "GitHub CLI (gh) is not installed"
-gh auth status >/dev/null 2>&1 || die "gh is not authenticated, run 'gh auth login'"
-python -c "import build" 2>/dev/null || die "python package 'build' is missing, run 'pip install build'"
-
 branch="$(git rev-parse --abbrev-ref HEAD)"
 [[ "$branch" == "main" ]] || die "releases are made from 'main' (current: $branch)"
 [[ -z "$(git status --porcelain)" ]] || die "working tree is not clean, commit or stash first"
-git rev-parse -q --verify "refs/tags/$tag" >/dev/null && die "tag $tag already exists"
+git rev-parse -q --verify "refs/tags/$tag" >/dev/null && die "tag $tag already exists locally"
 
-git fetch --quiet origin main
+git fetch --quiet --tags origin main
+git rev-parse -q --verify "refs/tags/$tag" >/dev/null && die "tag $tag already exists on origin"
 [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] \
     || die "local main differs from origin/main, pull or push first"
 
@@ -46,16 +42,11 @@ if [[ "$current" != "$version" ]]; then
     git commit -m "Release $tag"
 fi
 
-# Build wheel and sdist
-rm -rf dist
-python -m build
-
 # Tag and push
 git tag -a "$tag" -m "Release $tag"
-git push origin main "$tag"
+git push --atomic origin main "$tag"
 
-# GitHub release with auto-generated notes and build artifacts
-gh release create "$tag" dist/* --title "$tag" --generate-notes
-
+repo_url="$(git remote get-url origin | sed -E 's#^git@github.com:#https://github.com/#; s#\.git$##')"
+echo
 echo "Released $tag"
-echo "Install with: pip install git+https://github.com/Lufu251/yatr.git@$tag"
+echo "Install with: pip install git+$repo_url.git@$tag"
