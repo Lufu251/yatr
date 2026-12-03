@@ -1,0 +1,4 @@
+snmp name {{ snmp.name }}
+snmp community {{ snmp.community }} read-only
+snmp contact {{ snmp.contact }}
+snmp location "{{ snmp.location | default('unknown') }}"

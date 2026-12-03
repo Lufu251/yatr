@@ -1,0 +1,5 @@
+{% for iface in interfaces %}
+interface {{ iface.name }}
+  description {{ iface.description }}
+  vlan {{ iface.vlan }}
+{% endfor %}

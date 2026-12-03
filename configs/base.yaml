@@ -1,0 +1,31 @@
+# Base layer: defaults shared by every device.
+
+# Snippets to render, in this order (file names in snippets/ without .j2).
+snippets:
+  - system
+  - ntp
+  - snmp
+
+# Values that must be supplied at runtime via Config.set_params().
+# Each name is written to every dotted path listed under it.
+required:
+  hostname:
+    - system.hostname
+    - snmp.name
+  mgmt_ip:
+    - system.mgmt_ip
+
+# Everything else becomes a template variable, one section per top-level key.
+system:
+  domain: example.net
+  timezone: UTC
+  banner: Authorized access only
+
+ntp:
+  servers:
+    - 0.pool.ntp.org
+    - 1.pool.ntp.org
+
+snmp:
+  community: public
+  contact: noc@example.net

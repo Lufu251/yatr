@@ -1,0 +1,26 @@
+# Site layer: loaded on top of base.yaml.
+
+# Appended to the snippet list from base.yaml.
+snippets:
+  - interfaces
+
+# Keys inside existing sections are merged (overwrites are logged).
+system:
+  timezone: Europe/Zurich
+
+ntp:
+  servers:
+    - ntp1.zrh.example.net
+    - ntp2.zrh.example.net
+
+snmp:
+  location: Zurich DC1
+
+# New section.
+interfaces:
+  - name: eth0
+    description: uplink
+    vlan: 10
+  - name: eth1
+    description: servers
+    vlan: 20
